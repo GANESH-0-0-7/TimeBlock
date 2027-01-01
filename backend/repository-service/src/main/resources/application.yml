@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8083}
+  address: ${TIMEBLOCK_BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: repository-service
+  config:
+    import: classpath:timeblock-defaults.yml
+  datasource:
+    url: ${TIMEBLOCK_DB_URL:jdbc:postgresql://localhost:5432/timeblock}
+    username: ${TIMEBLOCK_DB_USER:timeblock}
+    password: ${TIMEBLOCK_DB_PASSWORD}
+    hikari:
+      schema: repository
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: repository
+  flyway:
+    schemas: repository
+    default-schema: repository
+    create-schemas: true
+  data:
+    redis:
+      host: ${TIMEBLOCK_REDIS_HOST:localhost}
+      port: ${TIMEBLOCK_REDIS_PORT:6379}
+      timeout: 500ms
+timeblock:
+  security:
+    public-get: /api/v1/repos,/api/v1/repos/*/*

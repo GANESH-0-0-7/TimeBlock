@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8087}
+  address: ${TIMEBLOCK_BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: notification-service
+  config:
+    import: classpath:timeblock-defaults.yml
+  datasource:
+    url: ${TIMEBLOCK_DB_URL:jdbc:postgresql://localhost:5432/timeblock}
+    username: ${TIMEBLOCK_DB_USER:timeblock}
+    password: ${TIMEBLOCK_DB_PASSWORD}
+    hikari:
+      schema: notifications
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: notifications
+  flyway:
+    schemas: notifications
+    default-schema: notifications
+    create-schemas: true
+  mail:
+    host: ${TIMEBLOCK_SMTP_HOST:}
+    port: ${TIMEBLOCK_SMTP_PORT:587}
+    username: ${TIMEBLOCK_SMTP_USER:}
+    password: ${TIMEBLOCK_SMTP_PASSWORD:}
+timeblock:
+  notification:
+    mail-from: ${TIMEBLOCK_MAIL_FROM:no-reply@timeblock.local}

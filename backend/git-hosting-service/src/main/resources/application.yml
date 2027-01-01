@@ -1,0 +1,18 @@
+server:
+  port: ${PORT:8084}
+  address: ${TIMEBLOCK_BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: git-hosting-service
+  config:
+    import: classpath:timeblock-defaults.yml
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration,org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration
+timeblock:
+  security:
+    public-any: /git/**
+    public-get: /api/v1/git/**
+  git:
+    data-dir: ${TIMEBLOCK_DATA_DIR:D:/TimeBlockData}
+    max-pack-size: 200MB
+    max-object-size: 50MB

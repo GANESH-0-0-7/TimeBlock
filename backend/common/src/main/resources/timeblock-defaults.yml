@@ -1,0 +1,61 @@
+# Settings shared by every business service. Secrets come from the environment only.
+server:
+  forward-headers-strategy: framework
+  error:
+    include-message: always
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  rabbitmq:
+    host: ${TIMEBLOCK_RABBIT_HOST:localhost}
+    port: ${TIMEBLOCK_RABBIT_PORT:5672}
+    publisher-confirm-type: simple
+    username: ${TIMEBLOCK_RABBIT_USER:guest}
+    password: ${TIMEBLOCK_RABBIT_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        missing-queues-fatal: false
+        retry:
+          enabled: true
+          max-attempts: 4
+          initial-interval: 1s
+          multiplier: 2
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 3000
+            read-timeout: 60000
+    loadbalancer:
+      cache:
+        ttl: 5s
+eureka:
+  client:
+    service-url:
+      defaultZone: ${TIMEBLOCK_EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+    initial-instance-info-replication-interval-seconds: 2
+  instance:
+    prefer-ip-address: true
+    ip-address: ${TIMEBLOCK_INSTANCE_IP:127.0.0.1}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    rabbit:
+      enabled: false
+    redis:
+      enabled: false
+    mail:
+      enabled: false
+timeblock:
+  security:
+    jwt-secret: ${TIMEBLOCK_JWT_SECRET}
+    internal-key: ${TIMEBLOCK_INTERNAL_KEY}

@@ -1,0 +1,221 @@
+{
+ "info": {
+  "name": "TimeBlock",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{token}}"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:8080/api/v1"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Register",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/register",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"username\": \"postman-dev\", \"email\": \"postman@example.test\", \"password\": \"correct-horse-battery\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Login",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "noauth"
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"login\": \"postman-dev\", \"password\": \"correct-horse-battery\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create access token",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/auth/tokens",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"postman\", \"scopes\": [\"repo:read\", \"repo:write\"]}"
+    }
+   }
+  },
+  {
+   "name": "Create repository",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/repos",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"demo\", \"description\": \"From Postman\", \"isPrivate\": true, \"initReadme\": true}"
+    }
+   }
+  },
+  {
+   "name": "Repository",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/repos/postman-dev/demo",
+    "header": []
+   }
+  },
+  {
+   "name": "Create branch",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/git/postman-dev/demo/branches",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"feature/x\", \"from\": \"main\"}"
+    }
+   }
+  },
+  {
+   "name": "Commit file",
+   "request": {
+    "method": "PUT",
+    "url": "{{base}}/git/postman-dev/demo/contents",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"branch\": \"feature/x\", \"path\": \"x.txt\", \"content\": \"x\\n\", \"message\": \"Add x\"}"
+    }
+   }
+  },
+  {
+   "name": "Open pull request",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/collab/postman-dev/demo/pulls",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"title\": \"Add x\", \"base\": \"main\", \"head\": \"feature/x\"}"
+    }
+   }
+  },
+  {
+   "name": "Pull request",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/collab/postman-dev/demo/pulls/1",
+    "header": []
+   }
+  },
+  {
+   "name": "Create issue",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/issues/postman-dev/demo",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"title\": \"First issue\", \"priority\": \"LOW\"}"
+    }
+   }
+  },
+  {
+   "name": "Notifications",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/notifications",
+    "header": []
+   }
+  },
+  {
+   "name": "Contributions",
+   "request": {
+    "method": "GET",
+    "url": "{{base}}/analytics/users/postman-dev/contributions",
+    "header": []
+   }
+  }
+ ]
+}

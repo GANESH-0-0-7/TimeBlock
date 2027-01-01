@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8086}
+  address: ${TIMEBLOCK_BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: issue-service
+  config:
+    import: classpath:timeblock-defaults.yml
+  datasource:
+    url: ${TIMEBLOCK_DB_URL:jdbc:postgresql://localhost:5432/timeblock}
+    username: ${TIMEBLOCK_DB_USER:timeblock}
+    password: ${TIMEBLOCK_DB_PASSWORD}
+    hikari:
+      schema: issues
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: issues
+  flyway:
+    schemas: issues
+    default-schema: issues
+    create-schemas: true
+timeblock:
+  security:
+    public-get: /api/v1/issues/**

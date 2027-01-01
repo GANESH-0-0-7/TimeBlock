@@ -1,0 +1,10 @@
+# Activate with SPRING_PROFILES_ACTIVE=oauth after setting the credentials.
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${TIMEBLOCK_GOOGLE_CLIENT_ID}
+            client-secret: ${TIMEBLOCK_GOOGLE_CLIENT_SECRET}
+            scope: openid,email,profile

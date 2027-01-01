@@ -1,0 +1,161 @@
+server:
+  port: ${PORT:8080}
+  # Traffic is plain HTTP, so only this machine may connect unless explicitly changed.
+  address: ${TIMEBLOCK_GATEWAY_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${TIMEBLOCK_REDIS_HOST:localhost}
+      port: ${TIMEBLOCK_REDIS_PORT:6379}
+      timeout: 500ms
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
+    gateway:
+      default-filters:
+        - RemoveRequestHeader=X-Internal-Key
+        - SecureHeaders
+      globalcors:
+        cors-configurations:
+          '[/api/**]':
+            allowed-origins: ${TIMEBLOCK_FRONTEND_URL:http://localhost:5173}
+            allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+            allowed-headers: Authorization,Content-Type
+            allow-credentials: true
+      routes:
+        - id: auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 3
+                redis-rate-limiter.burstCapacity: 30
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: oauth
+          uri: lb://auth-service
+          predicates:
+            - Path=/oauth2/**,/login/oauth2/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 3
+                redis-rate-limiter.burstCapacity: 30
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: users
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/users,/api/v1/users/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+            - name: RequestSize
+              args:
+                maxSize: 2MB
+        - id: repos
+          uri: lb://repository-service
+          predicates:
+            - Path=/api/v1/repos,/api/v1/repos/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: gitapi
+          uri: lb://git-hosting-service
+          predicates:
+            - Path=/api/v1/git/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: collab
+          uri: lb://collaboration-service
+          predicates:
+            - Path=/api/v1/collab/**,/api/v1/teams,/api/v1/teams/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: issues
+          uri: lb://issue-service
+          predicates:
+            - Path=/api/v1/issues/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: notifications
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notifications,/api/v1/notifications/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: analytics
+          uri: lb://analytics-service
+          predicates:
+            - Path=/api/v1/analytics/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 40
+                redis-rate-limiter.burstCapacity: 120
+                key-resolver: '#{@ipKeyResolver}'
+
+        - id: githttp
+          uri: lb://git-hosting-service
+          predicates:
+            - Path=/{owner}/{repo}/info/refs,/{owner}/{repo}/git-upload-pack,/{owner}/{repo}/git-receive-pack
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 20
+                redis-rate-limiter.burstCapacity: 200
+                key-resolver: '#{@ipKeyResolver}'
+            - PrefixPath=/git
+eureka:
+  client:
+    service-url:
+      defaultZone: ${TIMEBLOCK_EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+    initial-instance-info-replication-interval-seconds: 2
+  instance:
+    prefer-ip-address: true
+    ip-address: ${TIMEBLOCK_INSTANCE_IP:127.0.0.1}
+    lease-renewal-interval-in-seconds: 5
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    redis:
+      enabled: false
+timeblock:
+  security:
+    jwt-secret: ${TIMEBLOCK_JWT_SECRET}

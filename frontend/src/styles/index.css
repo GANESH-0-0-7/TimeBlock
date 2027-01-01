@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/* The TimeBlock palette. These are the only colours in the application. */
+:root {
+  --color-background: #F2F0EF;
+  --color-surface: #BBBDBC;
+  --color-primary: #245F73;
+  --color-secondary: #733E24;
+
+  --bg: var(--color-background);
+  --fg: var(--color-primary);
+  --muted: color-mix(in srgb, var(--color-primary) 82%, transparent);
+  --line: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  --panel: color-mix(in srgb, var(--color-surface) 22%, transparent);
+  --solid: var(--color-primary);
+  --on-solid: var(--color-background);
+  --accent: var(--color-secondary);
+}
+:root.dark {
+  --bg: var(--color-primary);
+  --fg: var(--color-background);
+  --muted: var(--color-surface);
+  --line: color-mix(in srgb, var(--color-surface) 35%, transparent);
+  --panel: color-mix(in srgb, var(--color-background) 7%, transparent);
+  --solid: var(--color-background);
+  --on-solid: var(--color-primary);
+  --accent: var(--color-background);
+}
+
+/* Removes Tailwind's default palette so no other colour can be used by accident. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-solid: var(--solid);
+  --color-on-solid: var(--on-solid);
+  --color-accent: var(--accent);
+  --color-brown: var(--color-secondary);
+  --color-cream: var(--color-background);
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+}
+
+/* Element defaults stay in the base layer so that utilities can override them. */
+@layer base {
+  * { border-color: var(--line); }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+  input, textarea, select { accent-color: var(--solid); background: transparent; color: var(--fg); }
+  select option { background: var(--bg); color: var(--fg); }
+  ::placeholder { color: var(--muted); opacity: .7; }
+  ::selection { background: var(--color-surface); color: var(--color-primary); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3.5 text-sm font-medium transition hover:bg-panel disabled:pointer-events-none disabled:opacity-50 cursor-pointer whitespace-nowrap; }
+  .btn-solid { @apply border-solid bg-solid text-on-solid hover:bg-solid hover:opacity-90; }
+  .btn-brown { @apply border-brown bg-brown text-cream hover:bg-brown hover:opacity-90; }
+  .field { @apply h-9 w-full rounded-md border px-3 text-sm outline-none transition focus:border-fg; }
+  textarea.field { @apply h-auto py-2; }
+  .card { @apply rounded-xl border bg-panel; }
+  .row { @apply flex items-center gap-3 border-b px-4 py-3 last:border-b-0; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium; }
+  .badge-solid { @apply border-solid bg-solid text-on-solid; }
+  .badge-brown { @apply border-brown bg-brown text-cream; }
+}
+
+/* Syntax highlighting, limited to the palette: weight and opacity carry the distinctions. */
+.hljs-keyword, .hljs-built_in, .hljs-selector-tag, .hljs-literal, .hljs-type { color: var(--accent); font-weight: 600; }
+.hljs-string, .hljs-number, .hljs-regexp, .hljs-attr { color: var(--accent); }
+.hljs-comment, .hljs-meta { color: var(--muted); font-style: italic; opacity: .75; }
+.hljs-title, .hljs-section, .hljs-name { font-weight: 700; }
